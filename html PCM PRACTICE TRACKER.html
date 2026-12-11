@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PCM Daily Practice Tracker</title>
+<style>
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+  body { margin: 0; padding: 14px; background: #0f172a; color: #f8fafc; display: flex; justify-content: center; }
+  .box { width: 100%; max-width: 820px; }
+  .top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+  .top h1 { margin: 0; font-size: 1.35rem; }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; }
+  .badge { background: #1e293b; padding: 7px 12px; border-radius: 10px; border: 1px solid #334155; font-weight: 600; font-size: 0.88rem; }
+  .streak { color: #f59e0b; }
+  .card { background: #1e293b; border-radius: 14px; padding: 16px; margin-bottom: 16px; border: 1px solid #334155; }
+  .row-top { display: flex; gap: 12px; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; padding-bottom: 14px; border-bottom: 1px solid #334155; margin-bottom: 16px; }
+  .goals { display: flex; gap: 8px; flex-wrap: wrap; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  label { font-size: 0.78rem; color: #94a3b8; }
+  input { background: #0f172a; border: 1px solid #475569; color: #fff; padding: 8px 10px; border-radius: 8px; font-size: 0.95rem; }
+  .g-in { width: 72px; text-align: center; font-weight: 700; }
+  .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .sub { background: #0f172a; padding: 13px; border-radius: 12px; border-top: 4px solid #3b82f6; }
+  .sub.p { border-color: #6366f1; }
+  .sub.c { border-color: #ec4899; }
+  .sub.m { border-color: #14b8a6; }
+  .sub-h { display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 10px; }
+  .rw { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .rw input { width: 100%; }
+  .p-head { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 6px; }
+  .bar-bg { height: 14px; background: #0f172a; border-radius: 99px; overflow: hidden; margin-bottom: 14px; }
+  .bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #3b82f6, #10b981); transition: 0.3s; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+  .st { background: #0f172a; padding: 11px; border-radius: 10px; text-align: center; }
+  .st-v { font-size: 1.25rem; font-weight: 700; margin-top: 4px; }
+  .btns { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  button { border: none; padding: 11px 16px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 0.95rem; }
+  .b-run { background: #3b82f6; color: #fff; flex: 1; min-width: 130px; }
+  .b-save { background: #10b981; color: #052e16; flex: 1; min-width: 130px; }
+  .b-clr { background: #334155; color: #fff; }
+  .b-del { background: #7f1d1d; color: #fecaca; padding: 5px 9px; font-size: 0.8rem; border-radius: 6px; }
+  .msg { text-align: center; color: #34d399; font-size: 0.88rem; font-weight: 600; min-height: 20px; margin-top: 8px; }
+  .t-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid #334155; }
+  th { color: #94a3b8; }
+  .ok { color: #10b981; font-weight: 700; }
+  .no { color: #f59e0b; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="top">
+    <h1>🎯 PCM Daily Practice Tracker</h1>
+    <div class="badges">
+      <div class="badge streak">🔥 Streak: <span id="stVal">0</span> Days</div>
+      <div class="badge">📅 Month: <span id="mQs">0</span> Qs (<span id="mPerf">0</span> Perfect)</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row-top">
+      <div class="field"><label>तारीख (Date)</label><input type="date" id="dt"></div>
+      <div class="goals">
+        <div class="field"><label>⚡ Phy Goal</label><input type="number" id="gP" class="g-in" value="30"></div>
+        <div class="field"><label>🧪 Chem Goal</label><input type="number" id="gC" class="g-in" value="40"></div>
+        <div class="field"><label>📐 Math Goal</label><input type="number" id="gM" class="g-in" value="30"></div>
+      </div>
+    </div>
+    <div class="grid3">
+      <div class="sub p">
+        <div class="sub-h"><span>⚡ Physics</span><span id="pTxt">0 / 30</span></div>
+        <div class="rw">
+          <div class="field"><label>सही (Right)</label><input type="number" id="pR" value="0" min="0"></div>
+          <div class="field"><label>गलत (Wrong)</label><input type="number" id="pW" value="0" min="0"></div>
+        </div>
+      </div>
+      <div class="sub c">
+        <div class="sub-h"><span>🧪 Chemistry</span><span id="cTxt">0 / 40</span></div>
+        <div class="rw">
+          <div class="field"><label>सही (Right)</label><input type="number" id="cR" value="0" min="0"></div>
+          <div class="field"><label>गलत (Wrong)</label><input type="number" id="cW" value="0" min="0"></div>
+        </div>
+      </div>
+      <div class="sub m">
+        <div class="sub-h"><span>📐 Maths</span><span id="mTxt">0 / 30</span></div>
+        <div class="rw">
+          <div class="field"><label>सही (Right)</label><input type="number" id="mR" value="0" min="0"></div>
+          <div class="field"><label>गलत (Wrong)</label><input type="number" id="mW" value="0" min="0"></div>
+        </div>
+      </div>
+    </div>
+    <div class="p-head"><span>आज की प्रोग्रेस (Progress)</span><span id="pBarTxt">0 / 100 (0%)</span></div>
+    <div class="bar-bg"><div class="bar-fill" id="pBar"></div></div>
+    <div class="stats">
+      <div class="st"><label>कुल सवाल (Total)</label><div class="st-v" id="totV">0</div></div>
+      <div class="st"><label>सही (Right)</label><div class="st-v" style="color:#10b981" id="rigV">0</div></div>
+      <div class="st"><label>गलत (Wrong)</label><div class="st-v" style="color:#ef4444" id="wroV">0</div></div>
+      <div class="st"><label>Accuracy %</label><div class="st-v" style="color:#3b82f6" id="accV">0%</div></div>
+    </div>
+        <div class="btns">
+      <button type="button" class="b-run" id="btnRun">▶️ Run / Calculate</button>
+      <button type="button" class="b-save" id="btnSave">💾 Save Day</button>
+      <button type="button" class="b-run" style="background:#8b5cf6" id="btnRep">📸 Report Card</button>
+      <button type="button" class="b-clr" id="btnClr">🔄 Clear Inputs</button>
+    </div>
+    <div class="msg" id="msg"></div>
+  </div>
+  <div class="card">
+    <h3 style="margin:0 0 12px 0">📊 Saved Practice History</h3>
+    <div class="t-wrap">
+      <table>
+        <thead><tr><th>Date</th><th>P / C / M</th><th>Total</th><th>Accuracy</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody id="tb"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<script>
+const KEY = 'pcm_tracker_v5';
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+document.getElementById('dt').value = todayStr();
+function num(id) {
+  const v = parseInt(document.getElementById(id).value, 10);
+  return isNaN(v) || v < 0 ? 0 : v;
+}
+function say(t) {
+  const el = document.getElementById('msg');
+  el.textContent = t;
+  setTimeout(() => { el.textContent = ''; }, 2500);
+}
+function calc(notify) {
+  const pR = num('pR'), pW = num('pW'), pT = pR + pW;
+  const cR = num('cR'), cW = num('cW'), cT = cR + cW;
+  const mR = num('mR'), mW = num('mW'), mT = mR + mW;
+  const gP = num('gP'), gC = num('gC'), gM = num('gM');
+  const goal = Math.max(1, gP + gC + gM);
+  const tot = pT + cT + mT, rig = pR + cR + mR, wro = pW + cW + mW;
+  const acc = tot > 0 ? ((rig / tot) * 100).toFixed(1) : '0';
+  const pct = Math.min(100, Math.round((tot / goal) * 100));
+  document.getElementById('pTxt').textContent = pT + ' / ' + gP;
+  document.getElementById('cTxt').textContent = cT + ' / ' + gC;
+  document.getElementById('mTxt').textContent = mT + ' / ' + gM;
+  document.getElementById('totV').textContent = tot;
+  document.getElementById('rigV').textContent = rig;
+  document.getElementById('wroV').textContent = wro;
+  document.getElementById('accV').textContent = acc + '%';
+  document.getElementById('pBar').style.width = pct + '%';
+  document.getElementById('pBarTxt').textContent = tot + ' / ' + goal + ' (' + pct + '%)';
+  if (notify) say('✅ नया रिजल्ट अपडेट हो गया है!');
+}
+function getLogs() {
+  try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; }
+}
+function saveData() {
+  const dt = document.getElementById('dt').value;
+  if (!dt) { alert('कृपया तारीख चुनें'); return; }
+  calc(false);
+  const pT = num('pR') + num('pW'), cT = num('cR') + num('cW'), mT = num('mR') + num('mW');
+  const rig = num('pR') + num('cR') + num('mR'), tot = pT + cT + mT;
+  const goal = Math.max(1, num('gP') + num('gC') + num('gM'));
+  const acc = tot > 0 ? ((rig / tot) * 100).toFixed(1) : '0.0';
+  const logs = getLogs().filter(x => x.dt !== dt);
+  logs.push({ dt: dt, p: pT, c: cT, m: mT, tot: tot, goal: goal, acc: acc, perf: tot >= goal });
+  logs.sort((a, b) => b.dt.localeCompare(a.dt));
+  localStorage.setItem(KEY, JSON.stringify(logs));
+  drawTable();
+  say('💾 डेटा सेव हो गया है!');
+}
+function clrAll() {
+  ['pR', 'pW', 'cR', 'cW', 'mR', 'mW'].forEach(id => { document.getElementById(id).value = 0; });
+  calc(false);
+  say('🔄 इनपुट रीसेट हो गए');
+}
+function drawTable() {
+  const logs = getLogs(), tb = document.getElementById('tb');
+  tb.textContent = '';
+  const curMonth = todayStr().slice(0, 7);
+  let mQs = 0, mPerf = 0;
+  const perfSet = {};
+  logs.forEach(r => {
+    if (r.dt.indexOf(curMonth) === 0) { mQs += r.tot; if (r.perf) mPerf++; }
+    if (r.perf) perfSet[r.dt] = true;
+    const tr = document.createElement('tr');
+    const c1 = document.createElement('td'); c1.textContent = r.dt;
+    const c2 = document.createElement('td'); c2.textContent = r.p + ' / ' + r.c + ' / ' + r.m;
+    const c3 = document.createElement('td'); c3.textContent = r.tot + ' / ' + r.goal; c3.style.fontWeight = 'bold';
+    const c4 = document.createElement('td'); c4.textContent = r.acc + '%';
+    const c5 = document.createElement('td'); c5.textContent = r.perf ? '🌟 Perfect Day' : 'In Progress'; c5.className = r.perf ? 'ok' : 'no';
+    const c6 = document.createElement('td');
+    const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = 'Delete'; btn.className = 'b-del';
+    btn.onclick = () => { localStorage.setItem(KEY, JSON.stringify(getLogs().filter(x => x.dt !== r.dt))); drawTable(); say('🗑️ रिकॉर्ड हटा दिया गया'); };
+    c6.appendChild(btn); tr.append(c1, c2, c3, c4, c5, c6); tb.appendChild(tr);
+  });
+  document.getElementById('mQs').textContent = mQs;
+  document.getElementById('mPerf').textContent = mPerf;
+  let streak = 0;
+  const check = new Date();
+  const fmt = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  if (!perfSet[fmt(check)]) check.setDate(check.getDate() - 1);
+  while (perfSet[fmt(check)]) { streak++; check.setDate(check.getDate() - 1); }
+  document.getElementById('stVal').textContent = streak;
+}
+function downloadReport() {
+  const logs = getLogs();
+  if (!logs.length) { alert('पहले कम से कम 1 दिन का डेटा Save करें!'); return; }
+  const W = 760, rowH = 38, headH = 155, H = headH + logs.length * rowH + 45;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#1e293b'; ctx.fillRect(20, 20, W - 40, H - 40);
+  ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 22px system-ui, sans-serif';
+  ctx.fillText('🎯 PCM Practice Report Card (' + logs.length + ' Days)', 40, 62);
+  let sumQ = 0, sumAcc = 0, perfC = 0;
+  logs.forEach(r => { sumQ += r.tot; sumAcc += parseFloat(r.acc); if (r.perf) perfC++; });
+  ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 15px system-ui, sans-serif';
+  ctx.fillText('Total Solved: ' + sumQ + ' Qs   |   Avg Accuracy: ' + (sumAcc / logs.length).toFixed(1) + '%   |   Perfect Days: ' + perfC, 40, 95);
+  const cols = new Array(40, 185, 345, 470, 585);
+  ctx.fillStyle = '#334155'; ctx.fillRect(30, 115, W - 60, 34);
+  ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 14px system-ui, sans-serif';
+  ['Date', 'P / C / M', 'Total', 'Accuracy', 'Status'].forEach((h, i) => ctx.fillText(h, cols[i], 137));
+  logs.forEach((r, idx) => {
+    const y = headH + idx * rowH + 24;
+    if (idx % 2 === 1) { ctx.fillStyle = 'rgba(15,23,42,0.45)'; ctx.fillRect(30, y - 22, W - 60, rowH); }
+    ctx.fillStyle = '#f8fafc'; ctx.font = '14px system-ui, sans-serif';
+    ctx.fillText(r.dt, cols[0], y);
+    ctx.fillText(r.p + ' / ' + r.c + ' / ' + r.m, cols[1], y);
+    ctx.fillText(r.tot + ' / ' + r.goal, cols[2], y);
+    ctx.fillText(r.acc + '%', cols[3], y);
+    ctx.fillStyle = r.perf ? '#10b981' : '#f59e0b';
+    ctx.fillText(r.perf ? '🌟 Perfect Day' : 'In Progress', cols[4], y);
+  });
+  const a = document.createElement('a');
+  a.download = 'PCM-Report-' + todayStr() + '.png';
+  a.href = cv.toDataURL('image/png');
+  a.click();
+  say('📸 Report Card इमेज डाउनलोड हो गई!');
+}
+document.getElementById('btnRun').addEventListener('click', () => calc(true));
+document.getElementById('btnSave').addEventListener('click', saveData);
+document.getElementById('btnRep').addEventListener('click', downloadReport);
+document.getElementById('btnClr').addEventListener('click', clrAll);
+document.querySelectorAll('input').forEach(el => el.addEventListener('input', () => calc(false)));
+calc(false);
+drawTable();
+</script>
+</body>
+</html>
